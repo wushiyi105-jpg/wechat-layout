@@ -3,7 +3,7 @@ requires = ["hatchling>=1.25"]
 build-backend = "hatchling.build"
 
 [project]
-name = "gzh"
+name = "wechat_layout"
 version = "0.1.0"
 description = "公众号排版：直接产出可粘贴 HTML"
 readme = "README.md"
@@ -26,10 +26,10 @@ dev = [
 ]
 
 [project.scripts]
-gzh = "gzh.iface.cli:app"
+wechat_layout = "wechat_layout.iface.cli:app"
 
 [tool.hatch.build.targets.wheel]
-packages = ["gzh"]
+packages = ["wechat_layout"]
 
 [tool.ruff]
 line-length = 100
@@ -39,4 +39,4 @@ target-version = "py310"
 select = ["E", "F", "I", "UP", "B"]
 
 [tool.ruff.lint.isort]
-known-first-party = ["gzh"]
+known-first-party = ["wechat_layout"]

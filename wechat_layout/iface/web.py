@@ -1,4 +1,4 @@
-"""FastAPI entry point for gzh."""
+"""FastAPI entry point for wechat_layout."""
 from __future__ import annotations
 
 from pathlib import Path
@@ -8,8 +8,8 @@ from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import HTMLResponse
 from fastapi.templating import Jinja2Templates
 
-from gzh import __version__
-from gzh.domain.engine import CaseValidationError, build_draft
+from wechat_layout import __version__
+from wechat_layout.domain.engine import CaseValidationError, build_draft
 
 app = FastAPI(title="公众号排版", version=__version__)
 templates = Jinja2Templates(directory=str(Path(__file__).resolve().parents[1] / "templates"))

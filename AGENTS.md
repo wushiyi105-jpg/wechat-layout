@@ -1,6 +1,6 @@
 # AGENTS.md
 
-本仓属于 `next40-20261210`，任务 ID `next40-33-gzh-20261210`。
+本仓属于 `next40-20261210`，任务 ID `next40-33-wechat-layout-20261210`。
 
 ## 必读
 
@@ -10,8 +10,8 @@
 
 ## 工程入口
 
-- CLI：`python -m gzh intake --input examples/gzh-case.json`
-- Web：`uvicorn gzh.iface.web:app`
+- CLI：`python -m wechat_layout intake --input examples/wechat-layout-case.json`
+- Web：`uvicorn wechat_layout.iface.web:app`
 - 测试：`pytest -q`
 - 静态检查：`ruff check .`
 

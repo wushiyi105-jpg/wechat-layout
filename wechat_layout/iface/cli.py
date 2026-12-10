@@ -1,4 +1,4 @@
-"""Typer command line for gzh."""
+"""Typer command line for wechat_layout."""
 from __future__ import annotations
 
 import json
@@ -8,8 +8,8 @@ from typing import Annotated
 import typer
 from rich.console import Console
 
-from gzh import __version__
-from gzh.domain.engine import CaseValidationError, build_draft, load_case
+from wechat_layout import __version__
+from wechat_layout.domain.engine import CaseValidationError, build_draft, load_case
 
 app = typer.Typer(help="公众号排版：直接产出可粘贴 HTML")
 console = Console()
@@ -36,8 +36,8 @@ def intake(
 @app.command()
 def doctor() -> None:
     """Report package and sample availability."""
-    sample = Path(__file__).resolve().parents[2] / "examples" / "gzh-case.json"
-    console.print(f"package=gzh version={__version__}")
+    sample = Path(__file__).resolve().parents[2] / "examples" / "wechat-layout-case.json"
+    console.print(f"package=wechat_layout version={__version__}")
     console.print(f"sample={'ok' if sample.exists() else 'missing'} path={sample}")
     if not sample.exists():
         raise typer.Exit(1)

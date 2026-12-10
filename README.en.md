@@ -20,8 +20,8 @@ The model performs semantic judgement, evidence selection, attribution, routing,
 python -m venv .venv
 . .venv/bin/activate
 pip install -e ".[dev]"
-python -m gzh intake --input examples/gzh-case.json --out draft.json
-uvicorn gzh.iface.web:app --reload
+python -m wechat_layout intake --input examples/wechat-layout-case.json --out draft.json
+uvicorn wechat_layout.iface.web:app --reload
 ```
 
 ## Author
