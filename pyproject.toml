@@ -4,8 +4,8 @@ build-backend = "hatchling.build"
 
 [project]
 name = "wechat_layout"
-version = "0.1.0"
-description = "公众号排版：直接产出可粘贴 HTML"
+version = "0.2.0"
+description = "公众号排版：拆结构块、生成可粘贴 HTML 并核对事实"
 readme = "README.md"
 requires-python = ">=3.10"
 license = { text = "MIT" }
@@ -37,6 +37,9 @@ target-version = "py310"
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B"]
+
+[tool.ruff.lint.per-file-ignores]
+"wechat_layout/iface/cli.py" = ["B008"]
 
 [tool.ruff.lint.isort]
 known-first-party = ["wechat_layout"]

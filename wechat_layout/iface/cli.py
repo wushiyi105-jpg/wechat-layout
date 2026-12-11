@@ -9,10 +9,53 @@ import typer
 from rich.console import Console
 
 from wechat_layout import __version__
-from wechat_layout.domain.engine import CaseValidationError, build_draft, load_case
+from wechat_layout.domain.engine import (
+    CaseValidationError,
+    ConfirmedVersionError,
+    EditsRejected,
+    FactsError,
+    GateFailure,
+    ReportNotFound,
+    TamperError,
+    apply_edits,
+    build_draft,
+    confirm_report,
+    load_case,
+    run_report,
+)
+from wechat_layout.domain.model import (
+    ModelConfig,
+    ModelConfigError,
+    ModelHTTPError,
+    ModelOutputError,
+    ModelTimeout,
+)
+from wechat_layout.domain.store import SheetStore
 
 app = typer.Typer(help="公众号排版：直接产出可粘贴 HTML")
 console = Console()
+
+FAILURE_CODES = {
+    CaseValidationError: 2,
+    ModelConfigError: 3,
+    FactsError: 2,
+    ModelTimeout: 4,
+    ModelHTTPError: 4,
+    ModelOutputError: 5,
+    GateFailure: 5,
+    EditsRejected: 6,
+    ConfirmedVersionError: 6,
+    ReportNotFound: 7,
+    TamperError: 8,
+}
+
+
+def _store(db: Path | None) -> SheetStore:
+    return SheetStore(db)
+
+
+def _exit_code(exc: Exception) -> int:
+    return next((value for kind, value in FAILURE_CODES.items() if isinstance(exc, kind)), 1)
 
 
 @app.command()
@@ -30,7 +73,112 @@ def intake(
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(draft, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     console.print(f"[green]已写出草稿：{out}[/green]")
-    console.print("状态：model_pending（阶段 A，尚未调用模型）")
+    console.print("状态：model_pending（尚未调用运行时模型）")
+
+
+@app.command()
+def run(
+    input_path: Annotated[Path, typer.Option("--input", "-i", exists=True, dir_okay=False)],
+    db: Annotated[Path | None, typer.Option("--db", dir_okay=False)] = None,
+) -> None:
+    """Split the draft, call the runtime model and store a layout sheet."""
+    try:
+        case = load_case(input_path)
+        record, gate = run_report(case, config=ModelConfig.from_env(), store=_store(db))
+    except Exception as exc:  # noqa: BLE001 - mapped to explicit exit codes
+        code = _exit_code(exc)
+        console.print(f"[red]生成失败（退出 {code}）：{exc}[/red]")
+        raise typer.Exit(code) from exc
+    console.print(f"[green]排版单 {record['report_id']} 已保存（v{record['version']}）[/green]")
+    console.print(f"门禁 {gate['checks_count']} 项，未通过 {len(gate['failed'])} 项")
+    console.print(
+        f"版块 {record['section_count']} 个、数字表述 {record['claim_count']} 条、"
+        f"HTML {record['html_bytes']} 字节"
+    )
+
+
+@app.command()
+def show(
+    report_id: Annotated[str, typer.Option("--report-id", "-r")],
+    db: Annotated[Path | None, typer.Option("--db", dir_okay=False)] = None,
+) -> None:
+    """Print one stored layout sheet."""
+    row = _store(db).get(report_id)
+    if row is None:
+        console.print(f"[red]未找到排版单：{report_id}[/red]")
+        raise typer.Exit(7)
+    console.print(row["markdown"])
+
+
+@app.command()
+def export(
+    report_id: Annotated[str, typer.Option("--report-id", "-r")],
+    out: Annotated[Path, typer.Option("--out", "-o", dir_okay=False)],
+    fmt: Annotated[str, typer.Option("--format", "-f")] = "html",
+    db: Annotated[Path | None, typer.Option("--db", dir_okay=False)] = None,
+) -> None:
+    """Export the pasteable HTML (default) or the Markdown sheet."""
+    if fmt not in {"html", "md"}:
+        console.print("[red]--format 只支持 html 或 md[/red]")
+        raise typer.Exit(2)
+    row = _store(db).get(report_id)
+    if row is None:
+        console.print(f"[red]未找到排版单：{report_id}[/red]")
+        raise typer.Exit(7)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    payload = row["html"] if fmt == "html" else row["markdown"]
+    out.write_text(payload, encoding="utf-8")
+    console.print(f"[green]已导出 {fmt}：{out}[/green]")
+
+
+@app.command()
+def revise(
+    report_id: Annotated[str, typer.Option("--report-id", "-r")],
+    patch_path: Annotated[Path, typer.Option("--patch", exists=True, dir_okay=False)],
+    db: Annotated[Path | None, typer.Option("--db", dir_okay=False)] = None,
+) -> None:
+    """Apply a JSON edit patch and re-run the gates."""
+    try:
+        patch = json.loads(patch_path.read_text(encoding="utf-8"))
+        record = apply_edits(report_id, patch, store=_store(db))
+    except Exception as exc:  # noqa: BLE001
+        code = _exit_code(exc)
+        console.print(f"[red]改稿失败（退出 {code}）：{exc}[/red]")
+        raise typer.Exit(code) from exc
+    console.print(f"[green]已生成新版本 {record['report_id']}（v{record['version']}）[/green]")
+
+
+@app.command()
+def confirm(
+    report_id: Annotated[str, typer.Option("--report-id", "-r")],
+    db: Annotated[Path | None, typer.Option("--db", dir_okay=False)] = None,
+) -> None:
+    """Verify the digest and lock the layout sheet."""
+    try:
+        record = confirm_report(report_id, store=_store(db))
+    except Exception as exc:  # noqa: BLE001
+        code = _exit_code(exc)
+        console.print(f"[red]确认失败（退出 {code}）：{exc}[/red]")
+        raise typer.Exit(code) from exc
+    console.print(f"[green]排版单 {record['report_id']} 已确认锁定[/green]")
+
+
+@app.command()
+def history(
+    db: Annotated[Path | None, typer.Option("--db", dir_okay=False)] = None,
+) -> None:
+    """List stored sheets and summary counters."""
+    store = _store(db)
+    rows = store.list()
+    if not rows:
+        console.print("暂无排版单")
+        return
+    for row in rows:
+        console.print(
+            f"{row['report_id']} v{row['version']} {row['status']} "
+            f"版块 {row['section_count']} 个 数字表述 {row['claim_count']} 条"
+        )
+    console.print(f"汇总：{json.dumps(store.summary(), ensure_ascii=False)}")
 
 
 @app.command()

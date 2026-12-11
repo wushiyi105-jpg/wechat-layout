@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>排版单 {{ report_id }}</title>
+  <style>
+    body { margin: 0; font-family: system-ui, -apple-system, "PingFang SC", sans-serif;
+           background: #f5f7fb; color: #172033; }
+    main { max-width: 960px; margin: 0 auto; padding: 40px 20px 64px; }
+    .card { background: #fff; border: 1px solid #dbe2ef; border-radius: 16px;
+            padding: 24px; box-shadow: 0 10px 28px rgba(24, 39, 75, .06); margin-bottom: 20px; }
+    h1 { margin: 0 0 6px; font-size: 24px; }
+    h2 { margin: 0 0 12px; font-size: 17px; }
+    .row { display: flex; gap: 18px; flex-wrap: wrap; font-size: 13px; color: #5a6478; }
+    .ok { color: #1d7a46; font-weight: 600; }
+    .bad { color: #b3261e; font-weight: 600; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { border-bottom: 1px solid #e8edf5; padding: 8px 6px; text-align: left;
+             vertical-align: top; }
+    pre { white-space: pre-wrap; word-break: break-word; background: #f7f9fc;
+          border-radius: 10px; padding: 14px; font-size: 12.5px; line-height: 1.7; }
+  </style>
+</head>
+<body>
+<main>
+  <section class="card">
+    <h1>排版单 {{ report_id }}</h1>
+    <div class="row">
+      <span>版本 v{{ version }}</span>
+      <span>状态 {{ status }}</span>
+      <span>门禁 {% if gate_passed %}<span class="ok">全通过</span>{% else %}<span class="bad">有未通过项</span>{% endif %}</span>
+      <span>结构块 {{ counts.blocks }} 个</span>
+      <span>数字表述 {{ counts.claims }} 条</span>
+      <span>敏感词 {{ counts.terms }} 个</span>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>版块</h2>
+    <table>
+      <tr><th>编号</th><th>类型</th><th>覆盖块</th><th>说明</th></tr>
+      {% for section in sections %}
+      <tr>
+        <td>{{ section.section_id }}</td>
+        <td>{{ section.kind }}</td>
+        <td>{{ section.block_ids | join("、") }}</td>
+        <td>{{ section.note }}</td>
+      </tr>
+      {% endfor %}
+    </table>
+  </section>
+
+  <section class="card">
+    <h2>事实核对</h2>
+    <table>
+      <tr><th>编号</th><th>结论</th><th>来源</th><th>说明</th></tr>
+      {% for claim in claims %}
+      <tr>
+        <td>{{ claim.claim_id }}</td>
+        <td>{{ claim.verdict }}</td>
+        <td>{{ claim.source_ids | join("、") }}</td>
+        <td>{{ claim.note }}</td>
+      </tr>
+      {% endfor %}
+    </table>
+  </section>
+
+  <section class="card">
+    <h2>敏感词处理</h2>
+    <table>
+      <tr><th>词</th><th>动作</th><th>说明</th></tr>
+      {% for term in terms %}
+      <tr><td>{{ term.term }}</td><td>{{ term.action }}</td><td>{{ term.note }}</td></tr>
+      {% endfor %}
+    </table>
+  </section>
+
+  <section class="card">
+    <h2>排版单全文</h2>
+    <pre>{{ markdown }}</pre>
+  </section>
+</main>
+</body>
+</html>
