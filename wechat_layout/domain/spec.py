@@ -142,7 +142,7 @@ CHECK_IDS = (
 CHECK_LABELS = {
     "G1-1": "summary 长度 180-480",
     "G1-2": "版块 4-8 个、字段集完整、kind 合法、section_id 唯一",
-    "G1-3": "每节以 <section 开头、带行内 style、文本 20 字以上",
+    "G1-3": "每节以 <section 开头、section 自带行内 style、文本 20 字以上",
     "G1-4": "每节 note 12-80 字",
     "G1-5": "HTML 无脚本、iframe、外链样式与外部资源",
     "G2-1": "block_ids 合法、全覆盖且顺序不乱",

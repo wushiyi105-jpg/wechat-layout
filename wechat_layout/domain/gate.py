@@ -134,7 +134,7 @@ def check_output(output: dict[str, Any], facts: dict[str, Any]) -> dict[str, Any
         if not isinstance(html, str) or not html.strip().startswith("<section"):
             section_html_ok = False
             continue
-        if "style=" not in html:
+        if not re.match(r'<section\b[^>]*\bstyle="[^"]+"', html.strip()):
             section_html_ok = False
         text = html_text(html)
         if not _within(text.strip(), spec.LIMITS["section_text"]):
