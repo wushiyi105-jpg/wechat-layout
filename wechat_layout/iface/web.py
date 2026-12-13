@@ -70,7 +70,7 @@ def index(request: Request) -> HTMLResponse:
             "difference": "直接产出可粘贴 HTML",
             "model_task": "基于用户稿件生成有实际排版结构的HTML并核对事实",
             "artifact": "可粘贴排版HTML",
-            "stage": "B · 结构块排版 + 事实核对 + 20 项门禁",
+            "stage": "C · 工具取证 + 版块规划 + 可粘贴 HTML",
             "summary": summary,
         },
     )

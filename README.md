@@ -48,6 +48,9 @@ uvicorn wechat_layout.iface.web:app --reload
 | `confirm` | 校验 HTML 摘要并锁定版本 |
 | `history` | 列出排版单与汇总计数 |
 | `doctor` | 检查包版本与样例可读性 |
+| `agent-run` | 运行 tool-or-final 计划：先调用只读工具，再出终稿并过 20 项门禁 |
+| `agent-confirm` | 逐工具重放 observation 并重跑门禁后锁定版本 |
+| `settings show/save/test/clear` | BYOK 设置的查看、保存、真实探活与清除 Key |
 
 退出码：2 输入无效 / 3 未配置模型 / 4 超时或不可达 / 5 非法输出或门禁未过 / 6 改稿被拒或已确认 / 7 未知编号 / 8 摘要被篡改。
 
@@ -59,6 +62,18 @@ uvicorn wechat_layout.iface.web:app --reload
 - `GET /reports/{id}`、`/page`、`/sheet`、`/html` 详情、页面、Markdown、可粘贴 HTML
 - `POST /reports/{id}/edits`、`/confirm` 改稿与确认
 - `GET /sample`、`GET /healthz`
+- `GET /workbench`、`GET /reports-page`、`GET /agent`、`GET /agent/reports`
+- `POST /agent/run`、`POST /agent/{id}/confirm`
+- `GET/POST /settings/api`、`POST /settings/test`、`POST /settings/key`
+- `GET /about`
+
+## Agent 执行（阶段 C）
+
+`agent-run` 让运行时模型先取证再生成：每步只输出一个 JSON 对象，`tool` 调只读工具，`final` 给终稿；最多 5 步，出终稿前至少调用两个不同工具。工具 observation、计划、轨迹与终稿分别落库并算 SHA；`agent-confirm` 会逐工具重放 observation、重跑 20 项门禁，任一不符即拒绝确认。
+
+7 个只读工具：`layout_overview`、`block_detail`、`claim_detail`、`term_detail`、`style_detail`、`source_lookup`、`section_candidates`。
+
+BYOK：`settings save` 把 base_url、模型名与 Key 写进本地 SQLite（Key 异或密文，接口只回末四位），`settings test` 发一次最小探活请求；未配置时正式生成返回 503，不退回规则假装完成。
 
 ## 门禁（20 项）
 

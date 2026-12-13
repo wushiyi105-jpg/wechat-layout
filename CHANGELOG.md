@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.3.0 - 2026-12-13
+
+- 阶段 C：7 个只读工具取证、tool-or-final 计划（最多 5 步、final 前至少两个不同工具）、逐工具重放确认。
+- 运行时模型基于 observation 划分版块、排版并核对数字；计划、轨迹、终稿三重 SHA 落库。
+- 新增 `agent-run`、`agent-confirm` 与 `settings` 4 子命令；Web 扩到 8 页、25 个路由。
+- BYOK：SQLite 单行、异或密文、仅回末四位、真实探活；未配置时 503。
+- 新增 9 例 Agent/UI/BYOK/契约测试，总用例 81；同 SHA CI 3.10 / 3.12 双绿，8 个 artifact。
+- 文档补 `docs/PAGES.md`、`docs/SELF_CHECK.md` 与 10 张实拍截图。
+
 ## 0.2.0 - 2026-12-11
 
 - 阶段 B：结构块拆分、数字表述抽取、敏感词定位与数字白名单。
