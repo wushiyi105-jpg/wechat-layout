@@ -62,7 +62,7 @@ jobs:
           assert payload["tool_calls"] == 2
           assert payload["tools"] == ["layout_overview", "claim_detail"]
           assert payload["plan_sha256"] and payload["final_sha256"]
-          print("agent evidence ok", payload["report_id"], payload["step_count"])
+          print("agent evidence ok", payload["review_id"], payload["step_count"])
           PY
 
       - name: Verify facts
