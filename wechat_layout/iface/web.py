@@ -10,6 +10,7 @@ from fastapi.responses import HTMLResponse, PlainTextResponse
 from fastapi.templating import Jinja2Templates
 
 from wechat_layout import __version__
+from wechat_layout.domain import agent, ai_settings
 from wechat_layout.domain.engine import (
     CaseValidationError,
     ConfirmedVersionError,
@@ -30,6 +31,7 @@ from wechat_layout.domain.model import (
     ModelOutputError,
     ModelTimeout,
 )
+from wechat_layout.domain.plan import PlanError
 from wechat_layout.domain.store import SheetStore
 
 app = FastAPI(title="公众号排版", version=__version__)
@@ -203,6 +205,146 @@ def confirm(report_id: str) -> dict[str, Any]:
     finally:
         store.close()
     return {"report_id": record["report_id"], "status": record["status"]}
+
+
+@app.get("/workbench", response_class=HTMLResponse)
+def workbench_page(request: Request) -> HTMLResponse:
+    store = _store()
+    try:
+        summary = store.summary()
+        rows = store.list()
+    finally:
+        store.close()
+    return templates.TemplateResponse(
+        request=request,
+        name="workbench.html",
+        context={"title": "工作台", "summary": summary, "rows": rows},
+    )
+
+
+@app.get("/intake", response_class=HTMLResponse)
+def intake_page(request: Request) -> HTMLResponse:
+    return templates.TemplateResponse(
+        request=request, name="intake.html", context={"title": "录入"}
+    )
+
+
+@app.get("/reports-page", response_class=HTMLResponse)
+def reports_page(request: Request) -> HTMLResponse:
+    store = _store()
+    try:
+        summary = store.summary()
+        rows = store.list()
+    finally:
+        store.close()
+    return templates.TemplateResponse(
+        request=request,
+        name="reports.html",
+        context={"title": "排版库", "summary": summary, "rows": rows},
+    )
+
+
+@app.get("/agent", response_class=HTMLResponse)
+def agent_page(request: Request) -> HTMLResponse:
+    return templates.TemplateResponse(
+        request=request, name="agent.html", context={"title": "Agent 执行"}
+    )
+
+
+@app.post("/agent/reports")
+def agent_reports(case: dict[str, Any]) -> dict[str, Any]:
+    store = _store()
+    try:
+        record = agent.run_agent_report(case, store=store)
+    except ModelConfigError as exc:
+        raise HTTPException(status_code=503, detail=str(exc)) from exc
+    except ModelTimeout as exc:
+        raise HTTPException(status_code=504, detail=str(exc)) from exc
+    except (ModelHTTPError, ModelOutputError) as exc:
+        raise HTTPException(status_code=502, detail=str(exc)) from exc
+    except (CaseValidationError, FactsError) as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    except PlanError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    except GateFailure as exc:
+        raise HTTPException(status_code=422, detail={"failed": exc.gate["failed"]}) from exc
+    finally:
+        store.close()
+    summary = record["agent_plan"]["summary"]
+    return {
+        "report_id": record["report_id"],
+        "gate": record["marks"]["passed"],
+        "step_count": summary["step_count"],
+        "tools": summary["tools"],
+        "plan_sha256": record["plan_sha256"],
+        "final_sha256": record["final_sha256"],
+        "page": f"/reports/{record['report_id']}/page",
+    }
+
+
+@app.post("/agent/run")
+def agent_run(case: dict[str, Any]) -> dict[str, Any]:
+    return agent_reports(case)
+
+
+@app.post("/agent/{report_id}/confirm")
+def agent_confirm(report_id: str) -> dict[str, Any]:
+    store = _store()
+    try:
+        record = agent.confirm_agent(report_id, store=store)
+    except ReportNotFound as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+    except TamperError as exc:
+        raise HTTPException(status_code=409, detail=str(exc)) from exc
+    finally:
+        store.close()
+    return {"report_id": record["report_id"], "status": record["status"]}
+
+
+@app.get("/settings", response_class=HTMLResponse)
+def settings_page(request: Request) -> HTMLResponse:
+    return templates.TemplateResponse(
+        request=request,
+        name="settings.html",
+        context={"title": "BYOK 设置", "settings": ai_settings.settings_view()},
+    )
+
+
+@app.get("/settings/api")
+def settings_api() -> dict[str, Any]:
+    return ai_settings.settings_view()
+
+
+@app.post("/settings/api")
+def settings_save(payload: dict[str, Any]) -> dict[str, Any]:
+    try:
+        return ai_settings.save_settings(
+            str(payload.get("base_url", "")),
+            str(payload.get("model", "")),
+            payload.get("api_key"),
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+
+
+@app.post("/settings/test")
+def settings_test() -> dict[str, Any]:
+    try:
+        return ai_settings.probe_saved()
+    except ModelConfigError as exc:
+        raise HTTPException(status_code=503, detail=str(exc)) from exc
+
+
+@app.delete("/settings/key")
+def settings_clear_key() -> dict[str, Any]:
+    return ai_settings.clear_key()
+
+
+@app.get("/about", response_class=HTMLResponse)
+def about_page(request: Request) -> HTMLResponse:
+    return templates.TemplateResponse(
+        request=request, name="about.html", context={"title": "边界与可靠性"}
+    )
 
 
 @app.get("/sample")

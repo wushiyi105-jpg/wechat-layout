@@ -8,6 +8,11 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any
 
+
+def db_path() -> Path:
+    raw = os.environ.get("WECHAT_LAYOUT_DB") or "build/wechat-layout.sqlite3"
+    return Path(raw)
+
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS layout_sheets (
     report_id TEXT PRIMARY KEY,

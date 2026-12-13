@@ -75,6 +75,22 @@ def test_web_intake_rejects_empty_sources(case: dict[str, Any]) -> None:
     assert "sources" in response.json()["detail"]
 
 
+def test_cli_exposes_ten_commands_and_settings_group() -> None:
+    from wechat_layout.iface.cli import app
+
+    assert len(app.registered_commands) == 10
+    assert any(group.name == "settings" for group in app.registered_groups)
+
+
+def test_web_exposes_twenty_four_stage_c_routes() -> None:
+    from wechat_layout.iface.web import app
+
+    paths = {getattr(route, "path", "") for route in app.routes}
+    assert len(paths) >= 24
+    for path in ("/agent", "/settings", "/about", "/workbench", "/reports-page"):
+        assert path in paths
+
+
 def test_web_healthz_reports_version() -> None:
     response = client.get("/healthz")
     assert response.status_code == 200

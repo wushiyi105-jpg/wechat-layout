@@ -9,6 +9,7 @@ import typer
 from rich.console import Console
 
 from wechat_layout import __version__
+from wechat_layout.domain import agent, ai_settings
 from wechat_layout.domain.engine import (
     CaseValidationError,
     ConfirmedVersionError,
@@ -189,6 +190,85 @@ def doctor() -> None:
     console.print(f"sample={'ok' if sample.exists() else 'missing'} path={sample}")
     if not sample.exists():
         raise typer.Exit(1)
+
+
+@app.command()
+def agent_run(
+    input_path: Annotated[Path, typer.Option("--input", "-i", exists=True, dir_okay=False)],
+    db: Annotated[Path | None, typer.Option("--db", dir_okay=False)] = None,
+) -> None:
+    """Run the tool-or-final agent loop and enforce all gates."""
+    try:
+        case = load_case(input_path)
+        record = agent.run_agent_report(case, store=_store(db))
+    except Exception as exc:  # noqa: BLE001
+        code = _exit_code(exc)
+        console.print(f"[red]Agent 执行失败（退出 {code}）：{exc}[/red]")
+        raise typer.Exit(code) from exc
+    summary = record["agent_plan"]["summary"]
+    console.print(
+        f"[green]{record['report_id']} 步数 {summary['step_count']} "
+        f"工具 {summary['tools']}[/green]"
+    )
+    console.print(f"plan_sha256={record['plan_sha256']}")
+    console.print(f"final_sha256={record['final_sha256']}")
+
+
+@app.command()
+def agent_confirm(
+    report_id: Annotated[str, typer.Option("--report-id", "-r")],
+    db: Annotated[Path | None, typer.Option("--db", dir_okay=False)] = None,
+) -> None:
+    """Replay tool observations and re-run gates before confirming."""
+    try:
+        record = agent.confirm_agent(report_id, store=_store(db))
+    except Exception as exc:  # noqa: BLE001
+        code = _exit_code(exc)
+        console.print(f"[red]Agent 确认失败（退出 {code}）：{exc}[/red]")
+        raise typer.Exit(code) from exc
+    console.print(f"[green]已确认：{record['report_id']}[/green]")
+
+
+settings_app = typer.Typer(help="BYOK 运行时模型设置")
+app.add_typer(settings_app, name="settings")
+
+
+@settings_app.command("show")
+def settings_show() -> None:
+    """Show effective model settings with a masked key."""
+    console.print(json.dumps(ai_settings.settings_view(), ensure_ascii=False, indent=2))
+
+
+@settings_app.command("save")
+def settings_save(
+    base_url: Annotated[str, typer.Option("--base-url")],
+    model: Annotated[str, typer.Option("--model")],
+    api_key: Annotated[str | None, typer.Option("--api-key")] = None,
+) -> None:
+    """Save BYOK settings in the encrypted local SQLite row."""
+    try:
+        result = ai_settings.save_settings(base_url, model, api_key)
+    except ValueError as exc:
+        console.print(f"[red]保存失败：{exc}[/red]")
+        raise typer.Exit(7) from exc
+    console.print(json.dumps(result, ensure_ascii=False, indent=2))
+
+
+@settings_app.command("test")
+def settings_test() -> None:
+    """Send one synthetic probe request with saved settings."""
+    try:
+        result = ai_settings.probe_saved()
+    except ModelConfigError as exc:
+        console.print(f"[red]测试失败：{exc}[/red]")
+        raise typer.Exit(3) from exc
+    console.print(json.dumps(result, ensure_ascii=False, indent=2))
+
+
+@settings_app.command("clear")
+def settings_clear() -> None:
+    """Clear the sealed API key while keeping base URL and model."""
+    console.print(json.dumps(ai_settings.clear_key(), ensure_ascii=False, indent=2))
 
 
 if __name__ == "__main__":

@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "wechat_layout"
-version = "0.2.0"
+version = "0.3.0"
 description = "公众号排版：拆结构块、生成可粘贴 HTML 并核对事实"
 readme = "README.md"
 requires-python = ">=3.10"
@@ -43,3 +43,4 @@ select = ["E", "F", "I", "UP", "B"]
 
 [tool.ruff.lint.isort]
 known-first-party = ["wechat_layout"]
+

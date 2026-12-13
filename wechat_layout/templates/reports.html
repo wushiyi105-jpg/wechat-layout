@@ -1,0 +1,10 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>{{ title }}</title>
+<style>body{margin:0;font-family:system-ui,-apple-system,"PingFang SC",sans-serif;background:#f5f7fb;color:#172033}main{max-width:920px;margin:0 auto;padding:48px 20px 64px}.card{background:#fff;border:1px solid #dbe2ef;border-radius:18px;padding:30px}table{width:100%;border-collapse:collapse;margin-top:18px;font-size:14px}th,td{text-align:left;padding:10px 8px;border-bottom:1px solid #e8edf5}a{color:#1F4E79}</style></head>
+<body><main><section class="card">
+<h1>排版库</h1><p>共 {{ summary.sheets }} 份，已确认 {{ summary.confirmed }} 份，平均版块 {{ summary.avg_sections }}，累计数字表述 {{ summary.claims }}。</p>
+<table><thead><tr><th>编号</th><th>状态</th><th>版块</th><th>核对</th><th>更新时间</th></tr></thead>
+<tbody>{% for row in rows %}<tr><td><a href="/reports/{{ row.report_id }}/page">{{ row.report_id }}</a></td><td>{{ row.status }}</td><td>{{ row.section_count }}</td><td>{{ row.claim_count }}</td><td>{{ row.updated_at }}</td></tr>{% else %}<tr><td colspan="5">暂无记录</td></tr>{% endfor %}</tbody></table>
+<p><a href="/">返回首页</a> · <a href="/workbench">工作台</a></p>
+</section></main></body></html>
