@@ -58,4 +58,4 @@ Twenty checks cover structure, block coverage, verbatim text, claim verdicts, te
 
 ## Author
 
-Dazhao · GitHub @wushiyi105-jpg · 17382987315
+Nathaniel Brooks · GitHub @wushiyi105-jpg · MiltonWouters@outlook.com

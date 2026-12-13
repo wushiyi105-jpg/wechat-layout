@@ -9,7 +9,7 @@ description = "公众号排版：拆结构块、生成可粘贴 HTML 并核对�
 readme = "README.md"
 requires-python = ">=3.10"
 license = { text = "MIT" }
-authors = [{ name = "Dazhao" }]
+authors = [{ name = "Nathaniel Brooks", email = "MiltonWouters@outlook.com" }]
 dependencies = [
   "fastapi>=0.115,<1",
   "uvicorn>=0.30,<1",
@@ -43,4 +43,3 @@ select = ["E", "F", "I", "UP", "B"]
 
 [tool.ruff.lint.isort]
 known-first-party = ["wechat_layout"]
-
