@@ -16,6 +16,9 @@ from wechat_layout.domain.engine import (
     confirm_report,
     run_report,
 )
+from wechat_layout.domain.engine import (
+    TamperError as TamperError,
+)
 from wechat_layout.domain.facts import build_facts
 from wechat_layout.domain.gate import check_output
 from wechat_layout.domain.model import (

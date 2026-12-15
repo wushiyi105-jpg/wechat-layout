@@ -577,6 +577,8 @@ def _validate_stored(row: dict[str, Any]) -> None:
     if row.get("edits") != edit_log:
         raise TamperError("legacy edits list does not match the edit log")
     html = render_html(facts, payload, {"report_id": row.get("report_id", "")})
+    if row.get("html") != html:
+        raise TamperError("stored html does not match a fresh render")
     html_sha = hashlib.sha256(html.encode("utf-8")).hexdigest()
     expected_digests = _digests(
         input_sha=input_sha,

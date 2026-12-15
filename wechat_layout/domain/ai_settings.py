@@ -58,9 +58,9 @@ def _settings_path() -> Path:
 def _mask(secret: str) -> str:
     if not secret:
         return ""
-    if len(secret) <= 6:
+    if len(secret) <= 4:
         return "*" * len(secret)
-    return secret[:2] + "***" + secret[-2:]
+    return "***" + secret[-4:]
 
 
 def _env_value(field: str) -> tuple[str, str]:

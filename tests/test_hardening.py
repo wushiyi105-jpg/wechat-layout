@@ -235,7 +235,7 @@ def test_edit_log_detects_model_output_change(
     row["model_output"]["summary"] += " 偷改模型稿。"
     store.save(row)
     with pytest.raises(TamperError):
-        confirm_report(record["report_id"], store=store)
+        confirm_report(edited["report_id"], store=store)
 
 
 def test_web_confirm_uses_complete_validation(
