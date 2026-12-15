@@ -25,7 +25,6 @@ from wechat_layout.domain.engine import (
     run_report,
 )
 from wechat_layout.domain.model import (
-    ModelConfig,
     ModelConfigError,
     ModelHTTPError,
     ModelOutputError,
@@ -85,7 +84,7 @@ def run(
     """Split the draft, call the runtime model and store a layout sheet."""
     try:
         case = load_case(input_path)
-        record, gate = run_report(case, config=ModelConfig.from_env(), store=_store(db))
+        record, gate = run_report(case, store=_store(db))
     except Exception as exc:  # noqa: BLE001 - mapped to explicit exit codes
         code = _exit_code(exc)
         console.print(f"[red]生成失败（退出 {code}）：{exc}[/red]")
@@ -244,10 +243,11 @@ def settings_save(
     base_url: Annotated[str, typer.Option("--base-url")],
     model: Annotated[str, typer.Option("--model")],
     api_key: Annotated[str | None, typer.Option("--api-key")] = None,
+    timeout: Annotated[str | None, typer.Option("--timeout")] = None,
 ) -> None:
-    """Save BYOK settings in the encrypted local SQLite row."""
+    """Save BYOK settings in the local SQLite row."""
     try:
-        result = ai_settings.save_settings(base_url, model, api_key)
+        result = ai_settings.save_settings(base_url, model, api_key, timeout)
     except ValueError as exc:
         console.print(f"[red]保存失败：{exc}[/red]")
         raise typer.Exit(7) from exc

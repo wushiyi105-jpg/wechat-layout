@@ -25,7 +25,6 @@ from wechat_layout.domain.engine import (
     run_report,
 )
 from wechat_layout.domain.model import (
-    ModelConfig,
     ModelConfigError,
     ModelHTTPError,
     ModelOutputError,
@@ -88,7 +87,7 @@ def intake(case: dict[str, Any]) -> dict[str, Any]:
 def create_report(case: dict[str, Any]) -> dict[str, Any]:
     store = _store()
     try:
-        record, gate = run_report(case, config=ModelConfig.from_env(), store=store)
+        record, gate = run_report(case, store=store)
     except ModelConfigError as exc:
         raise HTTPException(status_code=503, detail=str(exc)) from exc
     except ModelTimeout as exc:
@@ -185,6 +184,8 @@ def edit_report(report_id: str, patch: dict[str, Any]) -> dict[str, Any]:
     except ReportNotFound as exc:
         raise HTTPException(status_code=404, detail=str(exc)) from exc
     except ConfirmedVersionError as exc:
+        raise HTTPException(status_code=409, detail=str(exc)) from exc
+    except TamperError as exc:
         raise HTTPException(status_code=409, detail=str(exc)) from exc
     except EditsRejected as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
@@ -322,6 +323,7 @@ def settings_save(payload: dict[str, Any]) -> dict[str, Any]:
             str(payload.get("base_url", "")),
             str(payload.get("model", "")),
             payload.get("api_key"),
+            payload.get("timeout"),
         )
     except ValueError as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc

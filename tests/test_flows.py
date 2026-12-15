@@ -87,6 +87,7 @@ def test_gate_failure_is_stored_and_raised(tmp_path: Path, case: dict[str, Any])
 def test_missing_model_config_fails_before_calling_model(
     tmp_path: Path, case: dict[str, Any], monkeypatch: pytest.MonkeyPatch
 ) -> None:
+    monkeypatch.setenv("WECHAT_LAYOUT_DB", str(tmp_path / "empty-settings.db"))
     for key in (
         "WECHAT_LAYOUT_MODEL_BASE_URL",
         "WECHAT_LAYOUT_MODEL_API_KEY",

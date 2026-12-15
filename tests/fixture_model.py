@@ -198,8 +198,8 @@ def build_output(facts: dict[str, Any]) -> dict[str, Any]:
     }
 
 
-def envelope(output: dict[str, Any]) -> dict[str, Any]:
-    content = json.dumps(output, ensure_ascii=False)
+def envelope(output: dict[str, Any] | str) -> dict[str, Any]:
+    content = output if isinstance(output, str) else json.dumps(output, ensure_ascii=False)
     return {
         "id": "chatcmpl-synthetic",
         "choices": [{"index": 0, "message": {"role": "assistant", "content": content}}],
@@ -207,14 +207,26 @@ def envelope(output: dict[str, Any]) -> dict[str, Any]:
 
 
 class _Handler(BaseHTTPRequestHandler):
-    output: dict[str, Any] = {}
+    output: dict[str, Any] | str = {}
+    queue: list[dict[str, Any] | str] = []
     calls: list[dict[str, Any]] = []
+    exchanges: list[dict[str, Any]] = []
 
     def do_POST(self) -> None:  # noqa: N802 - http.server API
         length = int(self.headers.get("Content-Length", "0"))
         body = json.loads(self.rfile.read(length).decode("utf-8"))
         type(self).calls.append(body)
-        payload = json.dumps(envelope(type(self).output), ensure_ascii=False).encode("utf-8")
+        content = type(self).queue.pop(0) if type(self).queue else type(self).output
+        response = envelope(content)
+        type(self).exchanges.append(
+            {
+                "path": self.path,
+                "authorization": self.headers.get("Authorization", ""),
+                "request": body,
+                "response": response,
+            }
+        )
+        payload = json.dumps(response, ensure_ascii=False).encode("utf-8")
         self.send_response(200)
         self.send_header("Content-Type", "application/json")
         self.send_header("Content-Length", str(len(payload)))
@@ -228,14 +240,25 @@ class _Handler(BaseHTTPRequestHandler):
 class StubModel:
     """Local OpenAI-compatible endpoint returning one canned layout."""
 
-    def __init__(self, output: dict[str, Any]) -> None:
+    def __init__(self, output: dict[str, Any] | str) -> None:
         self.output = output
+        self.queue: list[dict[str, Any] | str] = []
         self.calls: list[dict[str, Any]] = []
+        self.exchanges: list[dict[str, Any]] = []
         self._server: ThreadingHTTPServer | None = None
         self._thread: threading.Thread | None = None
 
     def __enter__(self) -> StubModel:
-        handler = type("Handler", (_Handler,), {"output": self.output, "calls": self.calls})
+        handler = type(
+            "Handler",
+            (_Handler,),
+            {
+                "output": self.output,
+                "queue": self.queue,
+                "calls": self.calls,
+                "exchanges": self.exchanges,
+            },
+        )
         self._server = ThreadingHTTPServer(("127.0.0.1", 0), handler)
         self._thread = threading.Thread(target=self._server.serve_forever, daemon=True)
         self._thread.start()

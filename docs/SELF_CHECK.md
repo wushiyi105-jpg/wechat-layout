@@ -1,11 +1,11 @@
-# 自检报告（阶段 C）
+# 自检报告（阶段 C + WL 整改）
 
 - 项目：`wechat-layout`（公众号排版）
 - 批次：`next40-20261210`，第 33/40 项
-- 版本：`0.3.0`
-- 同 SHA CI：Python 3.10 / 3.12 双 job，81 例；SHA 与 run 号见阶段 C 报告
-- 证据：8 个 artifact（junit ×2、agent-evidence ×2、synthetic-evidence ×2、layout ×2）
-- 自评：**92 / 100**
+- 版本：`0.3.1`
+- 同 SHA CI：Python 3.10 / 3.12 双 job；用例数与 run 号以同 SHA JUnit 为准
+- 证据：10 个 artifact（junit ×2、test-evidence ×2、agent-evidence ×2、synthetic-evidence ×2、layout ×2）
+- 自评：**92 / 100**（阶段 C 基线；整改后以 Codex 复验为准）
 
 ## 1. 能力与实现
 
@@ -23,11 +23,11 @@
 
 - `ruff check wechat_layout tests scripts`：All checks passed。
 - `compileall`：退出码 0。
-- 页面冒烟：8 个页面全部 HTTP 200；`/healthz` 返回 `{"status":"ok","version":"0.3.0"}`。
+- 页面冒烟：8 个页面全部 HTTP 200；`/healthz` 返回 `{"status":"ok","version":"0.3.1"}`。
 - 截图：Chromium headless 实拍 10 张（8 桌面 1440×1000 + 2 移动 390×844），页面均带阶段 C 文案与首页入口。
 - 合成证据：`WL-600B0EA4E624`，20/20 门禁、1 次 HTTP；12 结构块、346 字、8 条数字表述（5 可核）、2 个敏感词、7 版块、HTML 3759B。
-- Agent 证据：3 步、2 个不同工具（`layout_overview` → `claim_detail`）、20 门禁；`plan_sha256=972daaa0…`、`final_sha256=b44caaae…`、`trace_sha256=82394ff7…`、`plan_bytes=6922`。
-- 测试：新增 7 个 Agent/UI/BYOK 用例与 2 个契约用例；总用例 81 例（Python 3.10 / 3.12 各 81 tests、0 failures、0 errors，同 SHA CI JUnit）。
+- Agent 证据：5 步、3 个成功工具（`layout_overview` → `claim_detail` → `source_lookup`），首步 `block_detail` 参数错误后恢复，20 门禁；计划/轨迹/成稿 SHA 见同 SHA artifact。
+- 测试：新增 21 个硬化/证据用例；总用例以同 SHA CI JUnit 为准。
 - 按批次约束未在本机运行项目 pytest/E2E。
 
 ## 3. 评分明细
@@ -38,7 +38,7 @@
 | 运行时模型真实参与 | 25 | 24 | 先取证再取舍再生成；计划/轨迹/成稿三重 SHA |
 | 多页 UI 与交互 | 20 | 18 | 8 页、10 张截图、首页六入口；详情页信息密度较高 |
 | 可靠性设计 | 15 | 14 | 5 步上限、工具参数报错、逐工具重放、门禁与 artifact |
-| 文档、证据与可复现性 | 15 | 12 | README/PAGES/AI_CAPABILITIES/CHANGELOG/10 截图/8 artifact；真实模型效果未记录 |
+| 文档、证据与可复现性 | 15 | 12 | README/PAGES/AI_CAPABILITIES/CHANGELOG/10 截图/10 artifact；真实模型效果未记录 |
 | **合计** | **100** | **92** | 高于 85 分达标线 |
 
 ## 4. 已知边界与风险

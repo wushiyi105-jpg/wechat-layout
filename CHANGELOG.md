@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.3.1 - 2026-12-15
+
+- 整改 WL-R1：持久化原始 case、draft、原稿/模型稿、gate、完整 plan、digests、stage、编辑日志与模型元信息；确认/编辑从原始 case 重建 facts、重渲染 HTML/Markdown，复算 report/final/plan/html 摘要，Agent 计划逐工具重放并绑定唯一 final。
+- 整改 WL-R2：保存的模型设置接入 base/Agent/Web/CLI/probe 业务路径；逐字段环境优先、SQLite 回退，每次调用重新解析，空 Key 不发送 Bearer。
+- 整改 WL-R3：新增 hardened 测试与 23 文件实际证据包，含 base A/B、Agent 5 步失败恢复与 5 次 HTTP、confirmed 对象、HTML/Markdown、编辑前后/日志、manifest 字节复核、单字节负例和六项 BYOK 观察。
+- 新增 21 例硬化/证据测试，最终用例数以同 SHA JUnit 为准；版本 0.3.1。
+
 ## 0.3.0 - 2026-12-13
 
 - 阶段 C：7 个只读工具取证、tool-or-final 计划（最多 5 步、final 前至少两个不同工具）、逐工具重放确认。

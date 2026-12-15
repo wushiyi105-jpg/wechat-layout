@@ -233,6 +233,13 @@ def render_markdown(facts: dict[str, Any], output: dict[str, Any], meta: dict[st
     lines.append("")
     lines.append(f"- 输入摘要：`{meta['input_sha256']}`")
     lines.append(f"- 成品摘要：`{meta['html_sha256']}`")
+    if meta.get("final_sha256"):
+        lines.append(f"- 终稿摘要：`{meta['final_sha256']}`")
+    if meta.get("plan_sha256"):
+        lines.append(f"- 计划摘要：`{meta['plan_sha256']}`")
+    lines.append(f"- 阶段：`{meta.get('stage', 'base')}`　编辑：{meta.get('edited', False)}")
+    if meta.get("edit_log"):
+        lines.append(f"- 编辑记录：{len(meta['edit_log'])} 条，已按模型稿逐条重放")
     for source in meta["sources"]:
         lines.append(
             f"- 来源：{source['name']}（{source['version']}，{source['kind']}）"

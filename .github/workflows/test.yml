@@ -36,6 +36,40 @@ jobs:
 
       - name: Test
         run: pytest -q --junitxml=junit.xml
+        env:
+          WECHAT_LAYOUT_TEST_EVIDENCE: build/test-evidence
+
+      - name: Verify test evidence
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+
+          root = Path("build/test-evidence")
+          manifest = json.loads((root / "manifest.json").read_text("utf-8"))
+          assert len(manifest["files"]) == 23, len(manifest["files"])
+          for item in manifest["files"]:
+              path = root / item["path"]
+              assert path.exists(), path
+              data = path.read_bytes()
+              assert len(data) == item["bytes"], item["path"]
+          verification = json.loads((root / "manifest-verification.json").read_text("utf-8"))
+          assert verification["all_ok"] is True, verification
+          assert verification["mismatches"] == []
+          tamper = json.loads((root / "tamper.json").read_text("utf-8"))
+          assert tamper["detected"] is True and tamper["mismatches"] == 1
+          live = json.loads((root / "live-byok.json").read_text("utf-8"))
+          assert all(live.values()), live
+          print("test evidence ok", len(manifest["files"]), tamper["file"])
+          PY
+
+      - name: Upload test evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-evidence-${{ matrix.python-version }}
+          path: build/test-evidence
+          if-no-files-found: warn
 
       - name: Synthetic evidence
         run: |
@@ -58,10 +92,14 @@ jobs:
           payload = json.loads(Path("build/agent-evidence.json").read_text("utf-8"))
           assert payload["gate_passed"] is True
           assert payload["gate_checks"] == 20
-          assert payload["step_count"] == 3
-          assert payload["tool_calls"] == 2
-          assert payload["tools"] == ["layout_overview", "claim_detail"]
+          assert payload["step_count"] == 5
+          assert payload["tool_calls"] == 3
+          assert payload["tools"] == ["claim_detail", "layout_overview", "source_lookup"]
           assert payload["plan_sha256"] and payload["final_sha256"]
+          assert payload["review_id"].startswith("WL-")
+          assert len(payload["trace"]) == 5
+          assert len(payload["exchanges"]) == 5
+          assert payload["trace"][0]["error"].startswith("ToolArgumentError")
           print("agent evidence ok", payload["review_id"], payload["step_count"])
           PY
 
@@ -261,7 +299,12 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: agent-evidence-${{ matrix.python-version }}
-          path: build/agent-evidence.json
+          path: |
+            build/agent-evidence.json
+            build/agent-plan.json
+            build/agent-review.json
+            build/agent-review.md
+            build/agent-http-exchanges.json
           if-no-files-found: warn
 
       - name: Upload evidence
