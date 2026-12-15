@@ -6,7 +6,7 @@
 - 最终自检：阶段 C 自评 92/100；整改后以 Codex 复验为准
 - 当前可运行：10 个 CLI 命令 + `settings` 4 子命令、25 个 Web 路由、8 页、Agent 计划/重放、BYOK、可粘贴 HTML、20 项门禁
 - 版本：0.3.1
-- 同 SHA CI：Python 3.10 / 3.12 双 job，用例数以同 SHA JUnit 为准，10 个 artifact
+- 同 SHA CI：Python 3.10 / 3.12 双 job，各 102 例，10 个 artifact
 - 样例结果：12 块 / 346 字 / 8 条数字表述（5 条可核）/ 2 个敏感词 / 7 个版块 / HTML 3759 字节
 - Agent：5 步、3 个成功工具、首步失败恢复、20 门禁
 - 截图：8 桌面 + 2 移动，见 `docs/PAGES.md`

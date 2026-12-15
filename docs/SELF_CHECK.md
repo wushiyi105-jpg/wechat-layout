@@ -3,7 +3,7 @@
 - 项目：`wechat-layout`（公众号排版）
 - 批次：`next40-20261210`，第 33/40 项
 - 版本：`0.3.1`
-- 同 SHA CI：Python 3.10 / 3.12 双 job；用例数与 run 号以同 SHA JUnit 为准
+- 同 SHA CI：Python 3.10 / 3.12 双 job，各 102 例；run 号见交付报告
 - 证据：10 个 artifact（junit ×2、test-evidence ×2、agent-evidence ×2、synthetic-evidence ×2、layout ×2）
 - 自评：**92 / 100**（阶段 C 基线；整改后以 Codex 复验为准）
 
@@ -26,8 +26,8 @@
 - 页面冒烟：8 个页面全部 HTTP 200；`/healthz` 返回 `{"status":"ok","version":"0.3.1"}`。
 - 截图：Chromium headless 实拍 10 张（8 桌面 1440×1000 + 2 移动 390×844），页面均带阶段 C 文案与首页入口。
 - 合成证据：`WL-600B0EA4E624`，20/20 门禁、1 次 HTTP；12 结构块、346 字、8 条数字表述（5 可核）、2 个敏感词、7 版块、HTML 3759B。
-- Agent 证据：5 步、3 个成功工具（`layout_overview` → `claim_detail` → `source_lookup`），首步 `block_detail` 参数错误后恢复，20 门禁；计划/轨迹/成稿 SHA 见同 SHA artifact。
-- 测试：新增 21 个硬化/证据用例；总用例以同 SHA CI JUnit 为准。
+- Agent 证据：5 步、3 个成功工具（`layout_overview` → `claim_detail` → `source_lookup`），首步 `block_detail` 参数错误后恢复，20 门禁；`plan_sha256=1d030da98e891c5ff25caf8af0b81b8ac730f7149376556d53848ac0b6cdce5b`、`final_sha256=2af431418226d36caeb10831e2fc920d38fb9cc0cf67f74621bc0e4041e5a21f`。
+- 测试：新增 21 个硬化/证据用例；总用例 102 例（Python 3.10 / 3.12 各 102 tests、0 failures、0 errors，同 SHA CI JUnit）。
 - 按批次约束未在本机运行项目 pytest/E2E。
 
 ## 3. 评分明细
